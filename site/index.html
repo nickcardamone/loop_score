@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loop Score</title>
+<meta name="description" content="Find out how good a loop your run was, from 0 to 100. Connect Strava once and new loops are scored automatically.">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='8' fill='%23ffc83a' stroke='%2316292c' stroke-width='3'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--sky:light-dark(#bfe5e6,#123a40);--ink:light-dark(#16292c,#eaf6f4);--soft:light-dark(#40565a,#a9c3c4);--yolk:light-dark(#ffc83a,#f5b921);--red:light-dark(#d02a2a,#ff8273);--line:light-dark(#d5e3e3,#2a4a4f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}h2{font-size:32px}h3{font-size:20px}p{margin:0}a{color:inherit}
+.band{padding:36px max(18px,calc((100vw - 1160px)/2))}
+button,.btn{font:600 16px/1 "Instrument Sans",system-ui,sans-serif;color:inherit;min-height:46px;border:1.5px solid var(--ink);background:var(--bg);border-radius:10px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--ink);color:var(--bg)}.strava{background:#fc5200;border-color:#fc5200;color:#fff;text-decoration:none;font-size:18px;min-height:48px}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+#hero{background:var(--sky);padding-top:22px}#hero h1{font-size:clamp(40px,6vw,60px)}#lede{font-size:20px;max-width:36ch;margin:8px 0 18px}
+#g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;margin-top:14px}
+#big{display:block;width:100%;height:min(58vh,500px)}.route{fill:none;stroke:var(--ink);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.oval{fill:var(--yolk)}
+#num{font:800 112px/.88 Gabarito,sans-serif}#name{font-size:25px;margin:8px 0 2px;overflow-wrap:anywhere}
+.bd{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.bd span{background:var(--yolk);color:#16292c;border-radius:99px;padding:3px 12px;font-weight:600;font-size:14px}
+#verdict{margin:10px 0;font-weight:600}
+#parts{display:grid;gap:5px;margin:14px 0}#parts div{display:grid;grid-template-columns:128px 1fr 50px;gap:10px;align-items:center;font-size:14px}#parts i{height:11px;border-radius:6px;background:var(--bg);overflow:hidden}#parts b{display:block;height:100%;background:var(--ink)}#parts .hit b{background:var(--red)}#parts u{text-decoration:none;text-align:right;font-weight:600}
+#msg{min-height:26px;margin-top:10px;font-weight:600}
+body.over #hero{outline:5px dashed var(--ink);outline-offset:-14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}.c{all:unset;cursor:pointer;display:block;border-radius:12px}.c:focus-visible{outline:3px solid var(--red)}.c svg{display:block;width:100%;aspect-ratio:1.15;background:var(--sky);border-radius:12px}.c[aria-current=true] svg{box-shadow:0 0 0 3px var(--red)}.c p{display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:14px}.c b{font:800 28px/1 Gabarito,sans-serif}.c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 36px;margin-top:18px}
+#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 28px;margin:18px 0 0}#badges dt{font-weight:600}#badges dd{margin:0;color:var(--soft);font-size:15px}
+#yolk{background:var(--yolk);color:#16292c}#yolk .btn{background:#16292c;color:#fff;border-color:#16292c;text-decoration:none}
+footer{border-top:1.5px solid var(--line);font-size:14px}
+@media(max-width:680px){#g{grid-template-columns:minmax(0,1fr);gap:10px}#big{height:300px}#num{font-size:84px}}
+</style></head><body>
+<section class="band" id="hero"><h1>Loop Score</h1><p id="lede">How good a loop was your run? Connect once, and every new loop gets a score on Strava.</p>
+<div class="row"><a class="btn strava" href="/connect">Connect with Strava</a><label class="btn">Try a GPX file<input type="file" id="file" accept=".gpx,.tcx,application/gpx+xml" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label></div><p class="soft" style="font-size:15px;margin-top:10px">GPX files stay on your device. <a href="/privacy.html">What Loop Score can see on Strava</a></p>
+<p id="msg" role="status"></p>
+<div id="g"><svg id="big" role="img" aria-label="Your route over its best-fit oval"></svg><div><div id="num">–</div><h2 id="name"></h2><p id="meta" class="soft"></p><div class="bd" id="bd"></div><p id="verdict"></p><div id="parts"></div><p id="ovl" class="soft" style="font-size:14px"></p><div class="row" style="margin-top:14px"><button id="copy">Copy for Strava</button><button id="png">Save picture</button></div></div></div></section>
+<section class="band" id="many" hidden><div class="row" style="justify-content:space-between"><h2>Your runs, loopiest first</h2><button id="clear">Clear all</button></div><div id="list"></div></section>
+<section class="band"><h2>How it works</h2><div class="cols"><div><h3>Connect once</h3><p>Press Connect with Strava and approve. There is nothing to install.</p></div><div><h3>Go run</h3><p>When you upload a run with a loop in it, a line like “Loop Score 88/100 · Sizable · Efficient” is added under your own description.</p></div><div><h3>No loop, no post</h3><p>Out-and-backs, track workouts and tiny circuits are left alone. You can disconnect at any time.</p></div></div></section>
+<section class="band" style="background:var(--sky)"><h2>What makes a great loop</h2><div class="cols"><div><h3>It goes around</h3><p>Any clean, roughly oval loop can reach 95. The last 5 points need a near-perfect circle or oval.</p></div><div><h3>It has some size</h3><p>Scores drop quickly when one lap is under 5 miles. Tracks and tiny circuits lose the most.</p></div><div><h3>It isn’t skinny</h3><p>Loops more than twice as long as they are wide lose points.</p></div><div><h3>It never doubles back</h3><p>There is a bonus for continuity, and another for keeping the middle clear.</p></div><div><h3>It doesn’t wander</h3><p>Running straight to a loop costs a little. Aimless extra miles cost a lot.</p></div><div><h3>It closes</h3><p>Finish where you started, or cross your own path to complete the loop.</p></div></div></section>
+<section class="band"><h2>Badges to collect</h2><dl id="badges"></dl></section>
+<section class="band" id="yolk"><h2>Put your next loop on the board</h2><p style="margin:10px 0 16px;max-width:60ch">It takes one tap to start, and one to stop.</p><a class="btn" href="/connect">Connect with Strava</a></section>
+<footer class="band soft">Made by <a href="https://nickcardamone.github.io/">Nick Cardamone</a>. Compatible with Strava, and not made or endorsed by it. <a href="/privacy.html">Privacy</a> · <a href="https://github.com/nickcardamone/loop_score">Source code</a></footer>
+<script src="clipper.js"></script><script src="loop.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let runs=[],cur=null;
+const B={'Full circle':'Close to a true circle','Good egg':'A clean, slightly stretched oval','Sizable':'Encloses at least 1.9 square miles','Colossal':'Encloses at least 5.8 square miles','Squeaky clean':'No crossings, side loops or extra running','Efficient':'Nearly every step went into the loop','Continuous':'Never doubles back','Airtight':'Finished within 30 meters of the start','Lollipop':'Out to a proper loop, then home','Groundhog day':'The same loop, again and again','Figure eight':'Two loops of similar size','Block party':'Nearly a perfect rectangle','Needle':'Very long and very thin'};
+$('badges').innerHTML=Object.entries(B).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+function frame(r){let X=r.P.map(p=>p[0]),Y=r.P.map(p=>-p[1]);if(r.oval&&r.score>0){for(const[x,y]of r.oval.poly){X.push(x);Y.push(-y)}}const lo=a=>a.reduce((m,v)=>Math.min(m,v),1/0),hi=a=>a.reduce((m,v)=>Math.max(m,v),-1/0),x=lo(X),y=lo(Y),w=hi(X)-x,h=hi(Y)-y,m=Math.max(w,h,1)*.07;return[x-m,y-m,w+2*m,h+2*m]}
+function pic(r,w){const st=Math.ceil(r.P.length/1500);return`${r.oval&&r.score>0?`<polygon class="oval" points="${r.oval.poly.map(p=>p[0].toFixed(0)+','+(-p[1]).toFixed(0)).join(' ')}"/>`:''}<path class="route" stroke-width="${w}" d="M${r.P.filter((_,i)=>i%st===0||i===r.P.length-1).map(p=>p[0].toFixed(0)+' '+(-p[1]).toFixed(0)).join('L')}"/>`}
+function show(r){cur=r;$('big').setAttribute('viewBox',r.P.length?frame(r).join(' '):'0 0 1 1');$('big').innerHTML=r.P.length?pic(r,3):'';
+ $('num').textContent=Math.round(r.score);$('name').textContent=r.name;$('meta').textContent=[r.miles?r.miles.toFixed(2)+' mi':'',r.date,r.lap?r.lap.toFixed(1)+' mi loop':''].filter(Boolean).join(' · ');
+ $('bd').innerHTML=(r.isLoop?r.badges:[]).map(b=>`<span title="${B[b]}">${b}</span>`).join('');$('verdict').textContent=r.why;
+ $('parts').innerHTML=r.parts.map(([n,f,h])=>`<div class="${f<.8?'hit':''}" title="${h}"><span>${n}</span><i><b style="width:${Math.min(100,f*100)}%"></b></i><u>${f>1.004?'+'+Math.round(f*100-100):Math.round(f*100)}%</u></div>`).join('');
+ $('ovl').textContent=r.oval?`${r.match>.505?`Matches its best-fit oval ${Math.round(r.match*100)}%`:'Barely matches an oval'}, and is ${Math.round(r.width*100)}% as wide as it is long. A match of 95% earns all 5 true-oval points; this earned ${r.ovalPts.toFixed(1)}.`:'';
+ document.querySelectorAll('.c').forEach((c,i)=>c.setAttribute('aria-current',runs[i]===r))}
+function list(){$('many').hidden=runs.length<2;$('list').innerHTML=runs.map((r,i)=>`<button class="c" data-i="${i}"><svg viewBox="${r.P.length?frame(r).join(' '):'0 0 1 1'}" aria-hidden="true">${r.P.length?pic(r,1.7):''}</svg><p><b>${Math.round(r.score)}</b><span>${esc(r.name)}</span></p></button>`).join('')}
+function parse(text,file){const x=new DOMParser().parseFromString(text,'application/xml');if(x.querySelector('parsererror'))throw Error('is not a readable GPX file');
+ const all=t=>[...x.getElementsByTagNameNS('*',t)];let ll=all('trkpt').map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon')]);if(!ll.length)ll=all('rtept').map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon')]);
+ if(!ll.length)ll=all('Position').map(p=>[...p.children].map(c=>+c.textContent));ll=ll.filter(p=>p.length>1&&isFinite(p[0])&&isFinite(p[1])&&(p[0]||p[1]));if(!ll.length)throw Error('has no GPS route in it');
+ const trk=all('trk')[0],nm=trk&&[...trk.children].find(c=>c.localName==='name'),tm=(all('trkpt')[0]||all('Trackpoint')[0]||x).getElementsByTagNameNS('*','time')[0]||all('Time')[0],d=tm&&new Date(tm.textContent);
+ return{ll,name:nm?.textContent.trim()||file.replace(/\.[^.]+$/,'').replace(/_/g,' '),date:d&&!isNaN(d)?d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):''}}
+let sample=true;
+async function add(files){files=[...files];if(!files.length)return;const bad=[];let n=0,best=null;
+ for(const f of files){$('msg').textContent=`Scoring ${++n} of ${files.length}…`;await new Promise(r=>setTimeout(r));
+  try{if(!/\.(gpx|tcx)$/i.test(f.name))throw Error('is not a GPX or TCX file');const p=parse(await f.text(),f.name),r=Object.assign(LoopScore.scoreRoute(p.ll),{name:p.name,date:p.date});if(sample){runs=[];sample=false}runs.push(r);if(!best||r.score>best.score)best=r}catch(e){bad.push(`${f.name} ${e.message&&!/undefined|null/.test(e.message)?e.message:'could not be read'}.`)}}
+ runs.sort((a,b)=>b.score-a.score);list();if(best)show(best);$('msg').textContent=bad.slice(0,3).join(' ')+(bad.length>3?` ${bad.length-3} more files could not be read.`:'')}
+$('file').onchange=e=>{add(e.target.files).then(()=>e.target.value='')};
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');add(e.dataTransfer.files)});
+$('list').onclick=e=>{const c=e.target.closest('.c');if(c){show(runs[c.dataset.i]);$('hero').scrollIntoView()}};$('clear').onclick=()=>{demo();$('hero').scrollIntoView()};
+$('copy').onclick=async()=>{const s=[`Loop Score ${Math.round(cur.score)}/100`,...(cur.isLoop?cur.badges.slice(0,3):[])].join(' · ');try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied: '+s}catch{$('msg').textContent='Copy this: '+s}};
+$('png').onclick=async()=>{await document.fonts.ready;const c=document.createElement('canvas'),S=1080;c.width=c.height=S;const g=c.getContext('2d'),r=cur,T=(s,x,y,f,a='left')=>{g.font=f;g.textAlign=a;g.fillText(s,x,y)};
+ g.fillStyle='#bfe5e6';g.fillRect(0,0,S,S);if(r.P.length){const[x,y,w,h]=frame(r),k=Math.min(960/w,650/h),ox=S/2-(x+w/2)*k,oy=400-(y+h/2)*k,path=p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0]*k+ox,-q[1]*k+oy))};if(r.oval&&r.score>0){path(r.oval.poly);g.closePath();g.fillStyle='#ffc83a';g.fill()}path(r.P);g.strokeStyle='#16292c';g.lineWidth=7;g.lineJoin=g.lineCap='round';g.stroke()}
+ g.fillStyle='#16292c';T(Math.round(r.score),60,1000,'800 250px Gabarito, sans-serif');const L=g.measureText(Math.round(r.score)).width+100;let nm=r.name;g.font='800 46px Gabarito, sans-serif';while(g.measureText(nm).width>S-L-50&&nm.length>4)nm=[...nm].slice(0,-2).join('').trimEnd()+'…';T(nm,L,870,'800 46px Gabarito, sans-serif');T(r.isLoop?r.badges.slice(0,3).join(' · '):'',L,925,'600 32px "Instrument Sans", sans-serif');T('Loop Score',L,995,'600 32px "Instrument Sans", sans-serif');
+ c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='loop-score.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})};
+function demo(){sample=true;const ll=[];for(let i=0;i<=240;i++){const t=i/240*2*Math.PI-1.4,k=1+.05*Math.sin(3*t)+.035*Math.cos(5*t+1)+.02*Math.sin(9*t);ll.push([.0115*k*Math.sin(t),.0165*k*Math.cos(t)])}const r=Object.assign(LoopScore.scoreRoute(ll),{name:'A made-up run',date:''});runs=[r];list();show(r);$('msg').textContent='This is an example. Add your own file to replace it.'}
+demo();
+}</script></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loop Score privacy</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--sky:light-dark(#bfe5e6,#123a40);--ink:light-dark(#16292c,#eaf6f4);--soft:light-dark(#40565a,#a9c3c4);--yolk:light-dark(#ffc83a,#f5b921);--red:light-dark(#d02a2a,#ff8273);--line:light-dark(#d5e3e3,#2a4a4f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}h2{font-size:32px}h3{font-size:20px}p{margin:0}a{color:inherit}
+.band{padding:36px max(18px,calc((100vw - 1160px)/2))}
+button,.btn{font:600 16px/1 "Instrument Sans",system-ui,sans-serif;color:inherit;min-height:46px;border:1.5px solid var(--ink);background:var(--bg);border-radius:10px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--ink);color:var(--bg)}.strava{background:#fc5200;border-color:#fc5200;color:#fff;text-decoration:none;font-size:18px;min-height:48px}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+h1{font-size:46px}main{max-width:70ch}main h2{font-size:25px;margin:28px 0 8px}ul{margin:0;padding-left:20px}
+</style></head><body><section class="band"><main><h1>Privacy</h1><p style="margin-top:12px">Loop Score is a hobby project by Nick Cardamone. It does one thing: scores your loops.</p>
+<h2>If you connect Strava</h2><ul><li>It can read your activities, except those set to Only You, and it can edit them.</li><li>When you upload a run, it reads that run’s route and description. If there is a loop, it adds one line to the description. It doesn’t change anything else.</li><li>When you open the page of your recent runs, it asks Strava for them, shows them to you and doesn’t keep them.</li></ul>
+<h2>What is stored</h2><ul><li>Your Strava athlete number, the keys Strava issues so Loop Score can act for you (encrypted) and the date you connected.</li><li>The id numbers of uploads it has checked, so none is scored twice.</li><li>No routes, run names, descriptions, scores or passwords. Nothing is sold or shared, and nobody else sees your runs here.</li><li>A cookie that keeps you signed in for 30 days.</li></ul>
+<h2>If you use GPX files</h2><p>They are scored in your browser and never uploaded.</p>
+<h2>How to stop</h2><p>Press Disconnect on <a href="/connected.html">your page</a>, or remove Loop Score under My Apps in your Strava settings. Either way, what is stored about you is deleted. Scores already on Strava stay until you remove them.</p>
+<p style="margin-top:28px"><a href="/">Back to Loop Score</a></p></main></section></body></html>

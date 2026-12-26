@@ -1,0 +1,18 @@
+{
+  "sports": ["Run", "TrailRun"],
+  "max_badges": 3,
+  "check_every_minutes": 15,
+  "look_back_days": 14,
+  "detect": {
+    "min_score": 20,
+    "min_loop_miles": 0.75,
+    "min_share": 0.4,
+    "min_width": 0.15,
+    "min_closed": 0.7
+  },
+  "weights": {
+    "tol": 0.6, "circ": 5, "round": 0.8, "skinny": 1, "cut": 0.5, "wiggle": 0.7, "size": 1.2,
+    "approach": 0.65, "wander": 2.5, "clean": 0.15, "cont": 0.12, "track": 0.5, "gen": 1.4
+  },
+  "api_base": "https://www.strava.com/api/v3"
+}
