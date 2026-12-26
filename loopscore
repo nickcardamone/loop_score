@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "/Users/nicholascardamone/Library/Application Support/LoopScore/app/venv/bin/python" "/Users/nicholascardamone/Library/Application Support/LoopScore/app/strava_macro.py" "$@"
