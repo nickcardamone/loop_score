@@ -11,7 +11,8 @@ export default async (req, context) => {
   const e = await req.json().catch(() => null);
   const work = async () => {
     if (e?.object_type === 'athlete' && String(e.updates?.authorized) === 'false') return users.remove(e.owner_id);
-    if (e?.object_type === 'activity' && e.aspect_type === 'create') {
+    const visible = e?.aspect_type === 'create' || (e?.aspect_type === 'update' && String(e.updates?.private) === 'false');
+    if (e?.object_type === 'activity' && visible) {
       for (let i = 0; ; i++) {
         try { console.log(await handle(e.owner_id, e.object_id)); return; }
         catch (err) { if (i === 2 || [401, 403, 429].includes(err.status)) { console.error('could not score', err.message); return; } await new Promise(r => setTimeout(r, 1500)); }
